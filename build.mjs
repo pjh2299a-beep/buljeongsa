@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {projectUrl,publishableKey} from './config.js';
 import {sample} from './content.js';
-import {historyText,heritage} from './profile.js';
+import {profile} from './profile.js';
 import {execFileSync} from 'node:child_process';
 const output='_site/';
 fs.mkdirSync(output,{recursive:true});
@@ -43,7 +43,7 @@ const info={'@context':'https://schema.org','@type':'BuddhistTemple',name:'불�
 render('index.html','전주 고덕산 불정사',para(data.intro),'전주 완산구 고덕산에 자리한 불정사의 사찰 소개, 지정문화유산, 사찰 소식과 오시는 길을 안내합니다.',hero,'<script type="application/ld+json">'+JSON.stringify(info).replace(/</g,'\\u003c')+'</script>');
 for(const m of menus){if(!/^[\w-]+$/.test(m.id))continue;
  let d=m.body||m.label,b=para(d);
- if(m.id==='about'){d=data.historyText??historyText;b=para(data.story)+para(d)+heritage.map(([h,p])=>'<h2>'+esc(h)+'</h2>'+para(p)).join('')+(await Promise.all(data.photos.map(figure))).join('')}
+ if(m.id==='about'){d=data.story;b=para(d)+(await Promise.all(data.photos.map(figure))).join('')+profile(data,esc)}
  if(m.id==='visit'){d=data.visit;b=para(d)+'<a href="https://naver.me/xZKg97sT">네이버지도에서 보기</a>'}
  if(m.id==='news'){d='전주 불정사의 공지사항과 행사 소식';b='';for(const p of data.posts){if(!/^[\w-]+$/.test(p.id))continue;const f='news-'+p.id+'.html';b+='<p><a href="'+f+'">'+esc(p.title)+'</a></p>';render(f,p.title,para(p.date)+para(p.body)+(p.photo?await figure({src:p.photo,alt:p.title}):''),p.body,(await photo(p.photo))||hero)}}
  render(fileFor(m.id),m.label,b,d)
@@ -58,4 +58,5 @@ for(const file of fs.readdirSync(output).filter(f=>f.endsWith('.html')&&f!=='set
  if(fs.existsSync(output+'bgm.mp3'))html=html.replace('</body>','<button class="music-button" id="music-toggle" aria-label="배경음악 켜기" title="배경음악 켜기" aria-pressed="false">♫</button><script type="module" src="./music.js"></script></body>');
  write(file,html);
 }
+
 
