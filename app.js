@@ -41,7 +41,38 @@ function publicView(data,preview=false,key=preview?'home':pageKey){
  $('.menu').onclick=e=>{const open=$('.nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))};
  if(preview)$('#back').onclick=editor;
 }
-function showSlide(){const pics=view.photos,p=pics[slide],cover=$('#cover');if(!cover||!p)return;const previous=cover.querySelector('img');const frame=document.createElement('div');frame.innerHTML=img(p.src,p.alt);const next=frame.firstElementChild;if(previous){next.classList.add('slide-next');cover.append(next);requestAnimationFrame(()=>next.classList.add('slide-active'));setTimeout(()=>previous.remove(),1250)}else{cover.replaceChildren(next);next.classList.add('slide-active')}fill(cover);$('#slides').innerHTML=pics.length>1?'<button data-step="-1" aria-label="이전 사진">‹</button><span>'+String(slide+1).padStart(2,'0')+' / '+String(pics.length).padStart(2,'0')+'</span><button data-step="1" aria-label="다음 사진">›</button>':'';if(pics.length>1&&!slideTimer&&!matchMedia('(prefers-reduced-motion: reduce)').matches)slideTimer=setInterval(()=>{slide=(slide+1)%pics.length;showSlide()},7500)}
+let slideRequest = 0;
+async function showSlide() {
+ const cover = $('#cover'), controls = $('#slides'), photos = view.photos;
+ if (!cover || !photos.length) return;
+ clearTimeout(slideTimer);
+ const request = ++slideRequest;
+ const current = cover.lastElementChild;
+ const photo = photos[slide];
+ const next = new Image();
+ next.alt = photo.alt || '';
+ try {
+   const key = privateView + '|' + photo.src;
+   if (!cache.has(key)) cache.set(key, api.photo(photo.src, privateView));
+   next.src = await cache.get(key);
+   await next.decode();
+   if (!cover.isConnected || request !== slideRequest) return;
+   if (current) next.className = 'incoming-photo';
+   cover.replaceChildren(...(current ? [current, next] : [next]));
+   if (current) setTimeout(() => current.remove(), 1500);
+   if (photos.length > 1) {
+     if (!controls.firstChild) controls.innerHTML = '<button data-step="-1" aria-label="이전 사진">‹</button><span></span><button data-step="1" aria-label="다음 사진">›</button>';
+     controls.querySelector('span').textContent = String(slide+1).padStart(2,'0')+' / '+String(photos.length).padStart(2,'0');
+   }
+ } catch { cache.delete(privateView + '|' + photo.src); }
+ if (cover.isConnected && request === slideRequest && photos.length > 1) {
+   slideTimer = setTimeout(() => {
+     if (!cover.isConnected) return;
+     slide = (slide + 1) % photos.length;
+     showSlide();
+   }, 5000);
+ }
+}
 function openDetail(html){article.innerHTML=html;fill(article);dialog.showModal()}
 dialog.querySelector('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
@@ -89,5 +120,6 @@ async function route(){try{if(location.hash==='#admin'){if(mode==='preview'&&dra
  live=api.configured?(await api.page('live')).content||sample:sample;publicView(live);requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())
  }catch(e){if(location.hash==='#admin'){loginScreen();$('.error').textContent=e.message}else{app.innerHTML=header(false)+'<main class="wrap"><h1>홈페이지를 불러오지 못했습니다</h1><p>'+esc(e.message)+'</p><button class="sub" onclick="location.reload()">다시 시도</button> <a href="#admin">관리</a></main>'}}}
 window.addEventListener('hashchange',route);route();
+
 
 
