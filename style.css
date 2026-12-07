@@ -4,3 +4,5 @@
 #cover{position:absolute;inset:0;z-index:-2}
 
 #app{min-height:100svh;display:flex;flex-direction:column}#main{flex:1}.page-home{background:#34483b}.page-home .hero{height:max(465px,calc(100svh - 172px));max-height:850px}.section h1{font:500 clamp(32px,4vw,54px)/1.25 Batang,serif;margin:0}.nav [aria-current]{text-decoration:underline;text-underline-offset:8px}.page-visit{background:#e9ece2}.page-news,.page-about,.page-visit{padding-block:clamp(20px,5vw,80px)}@media(max-width:720px){.page-home .hero{height:calc(100svh - 170px)}}
+
+.temple-profile{max-width:850px;margin:3rem 0}.temple-profile h2{margin:2rem 0 1rem}.temple-profile a,.visit a[href^="tel"]{text-decoration:underline}.temple-profile p{white-space:pre-line}.head{min-height:86px;height:auto;padding-block:14px;gap:1rem}.nav{flex-wrap:wrap;justify-content:flex-end}.post{text-decoration:none}.section.wrap>img{max-width:100%}.foot .wrap{flex-wrap:wrap}
