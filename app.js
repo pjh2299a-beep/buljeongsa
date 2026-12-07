@@ -15,7 +15,7 @@ const urlFor=key=>indexed.has('p-'+key+'.html')?'./p-'+key+'.html':standalone?'?
 const pageKey=(postKey?'news':null)||location.pathname.match(/p-([\w-]+)\.html$/)?.[1]||detailKey|| (standalone?new URLSearchParams(location.search).get('page')||'home':location.pathname.split('/').pop().replace('.html',''));
 const logo='<a class="logo" data-page="home" href="'+urlFor('home')+'" aria-label="불정사 홈">'+mark+'<span>불정사<small>BULJEONGSA</small></span></a>';
 const header=(nav=true,active='home')=>'<header class="head wrap">'+logo+(nav?'<button class="menu" aria-expanded="false">메뉴</button><nav class="nav">'+menus(view).filter(m=>!m.hidden).map(({id:k,label})=>'<a data-page="'+k+'" href="'+urlFor(k)+'" '+(active===k?'aria-current="page"':'')+'>'+esc(label)+'</a>').join('')+'</nav>':'<a href="'+urlFor('home')+'">홈으로</a>')+'</header>';
-let draft,revision,dirty=false,mode='',slide=0,live,view,privateView=false,noticeTimer,busy=false,cache=new Map();
+let draft,revision,dirty=false,mode='',slide=0,live,view,privateView=false,noticeTimer,busy=false,cache=new Map(),slideTimer;
 function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.textContent='',5500)}
 function setMode(m){mode=m;dialog.close();for(const p of cache.values())p.then(u=>{if(u.startsWith('blob:'))URL.revokeObjectURL(u)}).catch(()=>{});cache.clear()}
 async function fill(root){await Promise.all([...root.querySelectorAll('img[data-src]')].map(async img=>{const p=img.dataset.src,k=privateView+'|'+p;try{if(!cache.has(k))cache.set(k,api.photo(p,privateView));img.src=await cache.get(k)}catch(e){cache.delete(k);img.alt+=' (사진을 불러오지 못했습니다)'}}))}
@@ -26,7 +26,7 @@ function publicView(data,preview=false,key=preview?'home':pageKey){
  const post=key==='news'&&postKey&&!preview?data.posts.find(p=>p.id===postKey):null;
  const visible=menus(data).filter(m=>!m.hidden);
  const target=visible.find(m=>m.id==='about')||visible[0];
- setMode(preview?'preview':'public');view=data;privateView=preview;slide=0;
+ setMode(preview?'preview':'public');view=data;privateView=preview;slide=0;if(slideTimer)clearInterval(slideTimer);slideTimer=undefined;
  document.title=(post?.title||menu?.label||titles[key]||'페이지')+' | 전주 불정사';
  const pages={
  home:()=>'<section class="hero" aria-label="대표 사진"><div id="cover"></div><div class="wrap"><div class="eyebrow">BULJEONGSA TEMPLE</div><h1>'+esc(data.title)+'</h1><p>'+esc(data.intro)+'</p>'+(target?'<a class="cta" data-page="'+esc(target.id)+'" href="'+urlFor(target.id)+'">'+esc(target.id==='about'?data.button:target.label)+'</a>':'')+'</div><div class="slider" id="slides"></div></section>',
@@ -41,7 +41,7 @@ function publicView(data,preview=false,key=preview?'home':pageKey){
  $('.menu').onclick=e=>{const open=$('.nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))};
  if(preview)$('#back').onclick=editor;
 }
-function showSlide(){const pics=view.photos,p=pics[slide];$('#cover').innerHTML=p?img(p.src,p.alt):'';fill($('#cover'));$('#slides').innerHTML=pics.length>1?'<button data-step="-1" aria-label="이전 사진">‹</button><span>'+String(slide+1).padStart(2,'0')+' / '+String(pics.length).padStart(2,'0')+'</span><button data-step="1" aria-label="다음 사진">›</button>':''}
+function showSlide(){const pics=view.photos,p=pics[slide],cover=$('#cover');if(!cover||!p)return;const previous=cover.querySelector('img');const frame=document.createElement('div');frame.innerHTML=img(p.src,p.alt);const next=frame.firstElementChild;if(previous){next.classList.add('slide-next');cover.append(next);requestAnimationFrame(()=>next.classList.add('slide-active'));setTimeout(()=>previous.remove(),1250)}else{cover.replaceChildren(next);next.classList.add('slide-active')}fill(cover);$('#slides').innerHTML=pics.length>1?'<button data-step="-1" aria-label="이전 사진">‹</button><span>'+String(slide+1).padStart(2,'0')+' / '+String(pics.length).padStart(2,'0')+'</span><button data-step="1" aria-label="다음 사진">›</button>':'';if(pics.length>1&&!slideTimer&&!matchMedia('(prefers-reduced-motion: reduce)').matches)slideTimer=setInterval(()=>{slide=(slide+1)%pics.length;showSlide()},7500)}
 function openDetail(html){article.innerHTML=html;fill(article);dialog.showModal()}
 dialog.querySelector('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
