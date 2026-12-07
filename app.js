@@ -37,6 +37,7 @@ function publicView(data,preview=false,key=preview?'home':pageKey){
  const section=key==='home'?pages.home():!menu?'<section class="wrap section"><h1>공개되지 않은 페이지입니다</h1></section>':post?'<article class="section wrap"><h1>'+esc(post.title)+'</h1><p>'+esc(post.date||'')+'</p>'+img(post.photo,post.title)+'<p class="story">'+esc(post.body)+'</p><a href="./news.html">소식 목록</a></article>':Object.hasOwn(pages,key)?pages[key]():'<section class="section wrap"><h1>'+esc(menu.label)+'</h1><p class="story">'+esc(menu.body)+'</p></section>';
  app.innerHTML=(preview?'<div class="previewbar"><strong>미리보기</strong><button class="sub" id="back">편집으로</button></div>':'')+header(true,key)+'<main id="main" class="page-'+esc(key)+'">'+section+'</main><footer class="foot"><div class="wrap"><strong>불정사</strong><span>대한민국태고종 전통사찰</span><small>'+(data.photos.some(p=>p.src.startsWith('assets/'))?'기본 풍경 이미지는 사찰 분위기를 담은 예시입니다.':'')+'</small><a href="#admin">관리</a></div></footer>';
  if(key==='home')showSlide();fill(app);
+ if(!preview&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const reveal=app.querySelectorAll('.sectiontop,.gallery,.post,.temple-profile,.visit,.section.wrap>h1');reveal.forEach(el=>el.classList.add('reveal'));const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12});reveal.forEach(el=>observer.observe(el))}
  $('.menu').onclick=e=>{const open=$('.nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))};
  if(preview)$('#back').onclick=editor;
 }
@@ -88,4 +89,5 @@ async function route(){try{if(location.hash==='#admin'){if(mode==='preview'&&dra
  live=api.configured?(await api.page('live')).content||sample:sample;publicView(live);requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())
  }catch(e){if(location.hash==='#admin'){loginScreen();$('.error').textContent=e.message}else{app.innerHTML=header(false)+'<main class="wrap"><h1>홈페이지를 불러오지 못했습니다</h1><p>'+esc(e.message)+'</p><button class="sub" onclick="location.reload()">다시 시도</button> <a href="#admin">관리</a></main>'}}}
 window.addEventListener('hashchange',route);route();
+
 

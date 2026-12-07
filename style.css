@@ -9,3 +9,14 @@
 .music-button{position:fixed;top:16px;right:20px;z-index:20;width:34px;height:34px;border:1px solid #aeb8aa;border-radius:50%;background:#f8f7f2eF;color:#29493e;font-size:19px;line-height:1;padding:0;box-shadow:0 2px 8px #20382b22}
 .music-button:hover{background:#e8ece4}
 @media(max-width:720px){.music-button{top:18px;right:72px;width:31px;height:31px;font-size:17px}}
+@media(prefers-reduced-motion:no-preference){
+.hero img{animation:temple-drift 22s ease-in-out infinite alternate;transform-origin:center}
+.hero h1,.hero p,.hero .primary{animation:temple-arrive .9s cubic-bezier(.2,.7,.2,1) both}
+.hero p{animation-delay:.14s}.hero .primary{animation-delay:.26s}
+.nav a{transition:color .2s ease,opacity .2s ease}.nav a:hover{color:#8a7953}
+.gallery button{overflow:hidden}.gallery img{transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .4s}.gallery button:hover img{transform:scale(1.035);filter:saturate(1.06)}
+.post{transition:background .22s ease,transform .22s ease}.post:hover{background:#e9ece2;transform:translateX(5px)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal.is-visible{opacity:1;transform:translateY(0)}
+}
+@keyframes temple-drift{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes temple-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
