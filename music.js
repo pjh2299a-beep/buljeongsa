@@ -21,7 +21,9 @@ function persist() {
   try { sessionStorage.setItem(key, JSON.stringify({order, index, enabled, seconds:audio.currentTime})); } catch {}
 }
 function label() {
-  button.textContent = audio.paused ? '배경음악 켜기' : '배경음악 끄기';
+  button.textContent = '♫';
+  button.setAttribute('aria-label', audio.paused ? '배경음악 켜기' : '배경음악 끄기');
+  button.title = audio.paused ? '배경음악 켜기' : '배경음악 끄기';
   button.setAttribute('aria-pressed', String(!audio.paused));
 }
 function select(seconds = 0) {
@@ -49,3 +51,4 @@ button.onclick = () => {
 };
 window.addEventListener('pagehide', persist);
 if (enabled) play();
+

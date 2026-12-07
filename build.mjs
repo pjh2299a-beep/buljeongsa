@@ -55,6 +55,7 @@ for(const f of ['google','naver']){const token=process.env[f.toUpperCase()+'_VER
 const paths=urls.map(u=>new URL(u).pathname.split('/').pop());
 for(const file of fs.readdirSync(output).filter(f=>f.endsWith('.html')&&f!=='setup.html')){
  let html=fs.readFileSync(output+file,'utf8').replace('</head>','<script type="application/json" id="published-routes">'+JSON.stringify(paths).replace(/</g,'\\u003c')+'</script></head>');
- if(fs.existsSync(output+'bgm.mp3'))html=html.replace('</body>','<button class="sub" id="music-toggle" style="position:fixed;right:1rem;bottom:1rem;z-index:3" aria-pressed="false">배경음악 켜기</button><script type="module" src="./music.js"></script></body>');
+ if(fs.existsSync(output+'bgm.mp3'))html=html.replace('</body>','<button class="music-button" id="music-toggle" aria-label="배경음악 켜기" title="배경음악 켜기" aria-pressed="false">♫</button><script type="module" src="./music.js"></script></body>');
  write(file,html);
 }
+
