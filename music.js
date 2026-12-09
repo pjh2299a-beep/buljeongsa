@@ -16,7 +16,7 @@ function shuffled() {
 }
 let order = Array.isArray(saved?.order) && saved.order.slice().sort().join() === '0,1,2' ? saved.order : shuffled();
 let index = [0,1,2].includes(saved?.index) ? saved.index : 0;
-let enabled = saved?.enabled === true;
+let enabled = true; try { enabled = localStorage.getItem('temple.music.preference') !== 'off'; } catch {}
 function persist() {
   try { sessionStorage.setItem(key, JSON.stringify({order, index, enabled, seconds:audio.currentTime})); } catch {}
 }
@@ -32,7 +32,7 @@ function select(seconds = 0) {
 }
 async function play() {
   try { await audio.play(); enabled = true; persist(); }
-  catch { enabled = false; label(); }
+  catch { label(); }
 }
 select(saved?.seconds);
 audio.onplay = audio.onpause = label;
@@ -46,9 +46,22 @@ audio.onended = () => {
   select(); play();
 };
 button.onclick = () => {
-  if (audio.paused) play();
-  else { enabled = false; audio.pause(); persist(); }
+  if (audio.paused) {
+    enabled = true;
+    try { localStorage.setItem('temple.music.preference','on'); } catch {}
+    play();
+  }
+  else { enabled = false; try { localStorage.setItem('temple.music.preference','off'); } catch {} audio.pause(); persist(); }
 };
 window.addEventListener('pagehide', persist);
+function resumeAfterGesture(event) {
+  if (!enabled || !audio.paused || button.contains(event.target)) return;
+  play();
+}
+document.addEventListener('click', resumeAfterGesture);
+document.addEventListener('keydown', event => {
+  if (event.target === document.body) resumeAfterGesture(event);
+});
 if (enabled) play();
+
 
