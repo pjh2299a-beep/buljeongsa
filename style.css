@@ -49,3 +49,4 @@
 .language-picker a:hover,.language-picker a:focus-visible{background:#e2e8df}
 body:has(.language-picker) .foot{padding-bottom:48px}
 .locale .head{flex-wrap:wrap}.locale .nav{display:flex;gap:14px}.locale-cover{display:block;width:100%;height:clamp(180px,40vw,430px);object-fit:cover}.locale main{padding-bottom:86px}.locale main section{margin-top:2rem}.locale #news a{text-decoration:underline}
+.language-picker{background:#284438;border-color:#516858;color:#f7f3e6}.language-picker a:hover,.language-picker a:focus-visible{background:#415e4e}.language-picker a[aria-current=true]{background:#e6e5d5;color:#233e33}.language-picker[hidden]{display:none}
