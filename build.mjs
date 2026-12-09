@@ -57,11 +57,7 @@ for(const file of fs.readdirSync(output).filter(f=>f.endsWith('.html')&&f!=='set
  let html=fs.readFileSync(output+file,'utf8').replace('</head>','<script type="application/json" id="published-routes">'+JSON.stringify(paths).replace(/</g,'\\u003c')+'</script></head>');
  if(fs.existsSync(output+'bgm.mp3'))html=html.replace('</body>','<button class="music-button" id="music-toggle" aria-label="배경음악 켜기" title="배경음악 켜기" aria-pressed="false">♫</button><script type="module" src="./music.js?v=autostart"></script></body>');
  const original = new URL(file === 'index.html' ? './' : file, base);
- const translated = language => {
-   const url = new URL('https://translate.google.com/translate');
-   url.search = new URLSearchParams({ sl: 'ko', tl: language, u: original.href });
-   return esc(url.href);
- };
+ const translated = language => './'+language+'.html';
  const picker = '<nav class="language-picker" aria-label="언어 선택 / Languages" translate="no">' +
    '<a href="'+esc(original.href)+'" lang="ko">한국어</a>' +
    '<a href="'+translated('en')+'" lang="en">English</a>' +
@@ -71,3 +67,24 @@ for(const file of fs.readdirSync(output).filter(f=>f.endsWith('.html')&&f!=='set
 
 
 
+
+const languages = {
+ en: {
+  name:'Buljeongsa Temple', about:'About the temple', news:'Temple news', visit:'Visiting',
+  intro:'Buljeongsa is a Korean Buddhist temple of the Taego Order at the foot of Godeoksan in Jeonju.',
+  history:'Formerly called Bulgwangsa, the temple grounds include a main Buddha hall, a mountain spirit shrine and a bell pavilion.',
+  heritage:'Cultural heritage', works:['Wooden seated Amitabha Buddha and enshrined objects, 1604','Wooden seated Amitabha Buddha and enshrined objects from Daeungbojeon Hall, 1627'],
+  address:'53-140 Namgosanseong 1-gil, Wansan-gu, Jeonju', map:'Open Naver Map', originalNews:'Read current notices in Korean'
+ },
+ ja: {
+  name:'仏頂寺（プルジョンサ）', about:'寺院紹介', news:'お知らせ', visit:'参拝案内',
+  intro:'仏頂寺は、全州の高徳山の麓にある韓国仏教太古宗の寺院です。',
+  history:'かつては仏光寺と呼ばれていました。境内には大雄殿、山神閣、鐘閣があります。',
+  heritage:'文化遺産', works:['木造阿弥陀如来坐像と腹蔵遺物（1604年）','大雄宝殿の木造阿弥陀如来坐像と腹蔵遺物（1627年）'],
+  address:'全州市 完山区 南固山城1キル 53-140', map:'NAVERマップで見る', originalNews:'最新のお知らせ（韓国語）'
+ }
+};
+for (const [lang, copy] of Object.entries(languages)) {
+ const lead=hero?'<img class="locale-cover" src="'+esc(hero)+'" alt="">':'';
+ write(lang+'.html', '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+copy.name+'</title><link rel="stylesheet" href="./style.css"></head><body class="locale"><header class="wrap head"><a class="logo" href="./'+lang+'.html">'+copy.name+'</a><nav class="nav"><a href="#about">'+copy.about+'</a><a href="#news">'+copy.news+'</a><a href="#visit">'+copy.visit+'</a></nav></header>'+lead+'<main class="wrap section"><h1>'+copy.name+'</h1><p>'+copy.intro+'</p><section id="about"><h2>'+copy.about+'</h2><p>'+copy.history+'</p><h3>'+copy.heritage+'</h3><ul>'+copy.works.map(work=>'<li>'+work+'</li>').join('')+'</ul></section><section id="news"><h2>'+copy.news+'</h2><a href="./news.html" lang="'+lang+'">'+copy.originalNews+'</a></section><section id="visit"><h2>'+copy.visit+'</h2><p>'+copy.address+'</p><a class="sub" href="https://naver.me/xZKg97sT">'+copy.map+'</a></section></main><nav class="language-picker" aria-label="Languages"><a href="./" lang="ko">한국어</a><a href="./en.html" lang="en">English</a><a href="./ja.html" lang="ja">日本語</a></nav></body></html>');
+}

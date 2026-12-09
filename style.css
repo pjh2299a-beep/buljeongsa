@@ -48,3 +48,4 @@
 .language-picker a{display:grid;place-items:center;min-height:32px;padding:2px 9px;border-radius:18px}
 .language-picker a:hover,.language-picker a:focus-visible{background:#e2e8df}
 body:has(.language-picker) .foot{padding-bottom:48px}
+.locale .head{flex-wrap:wrap}.locale .nav{display:flex;gap:14px}.locale-cover{display:block;width:100%;height:clamp(180px,40vw,430px);object-fit:cover}.locale main{padding-bottom:86px}.locale main section{margin-top:2rem}.locale #news a{text-decoration:underline}
