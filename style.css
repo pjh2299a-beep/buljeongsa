@@ -44,3 +44,7 @@
  .page-about .reveal{transform:translateY(38px) scale(.98);transition:opacity .85s ease,transform .95s cubic-bezier(.18,.72,.22,1)}
  .page-about .reveal.is-visible,.page-about .reveal:focus-within{opacity:1;transform:none}
 }
+.language-picker{position:fixed;z-index:19;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:2px;padding:3px;border:1px solid #c9cfc2;border-radius:24px;background:#f8f7f2;color:#29493e;box-shadow:0 2px 12px #20382b24;font-size:12px}
+.language-picker a{display:grid;place-items:center;min-height:32px;padding:2px 9px;border-radius:18px}
+.language-picker a:hover,.language-picker a:focus-visible{background:#e2e8df}
+body:has(.language-picker) .foot{padding-bottom:48px}

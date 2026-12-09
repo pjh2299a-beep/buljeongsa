@@ -56,7 +56,17 @@ const paths=urls.map(u=>new URL(u).pathname.split('/').pop());
 for(const file of fs.readdirSync(output).filter(f=>f.endsWith('.html')&&f!=='setup.html')){
  let html=fs.readFileSync(output+file,'utf8').replace('</head>','<script type="application/json" id="published-routes">'+JSON.stringify(paths).replace(/</g,'\\u003c')+'</script></head>');
  if(fs.existsSync(output+'bgm.mp3'))html=html.replace('</body>','<button class="music-button" id="music-toggle" aria-label="배경음악 켜기" title="배경음악 켜기" aria-pressed="false">♫</button><script type="module" src="./music.js?v=autostart"></script></body>');
- write(file,html);
+ const original = new URL(file === 'index.html' ? './' : file, base);
+ const translated = language => {
+   const url = new URL('https://translate.google.com/translate');
+   url.search = new URLSearchParams({ sl: 'ko', tl: language, u: original.href });
+   return esc(url.href);
+ };
+ const picker = '<nav class="language-picker" aria-label="언어 선택 / Languages" translate="no">' +
+   '<a href="'+esc(original.href)+'" lang="ko">한국어</a>' +
+   '<a href="'+translated('en')+'" lang="en">English</a>' +
+   '<a href="'+translated('ja')+'" lang="ja">日本語</a></nav>';
+ write(file, html.replace('</body>', picker + '</body>'));
 }
 
 
